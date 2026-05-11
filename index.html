@@ -1,0 +1,1033 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Galactic Shooter — Tembak Alien di Luar Angkasa</title>
+  <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/css/bootstrap.min.css" rel="stylesheet"/>
+  <link href="https://fonts.googleapis.com/css2?family=Orbitron:wght@400;700;900&family=Exo+2:wght@300;400;600&display=swap" rel="stylesheet"/>
+  <style>
+    :root {
+      --neon-blue: #00d4ff;
+      --neon-purple: #b44fff;
+      --neon-green: #00ff88;
+      --neon-red: #ff4466;
+      --deep-space: #03020f;
+      --space-dark: #080618;
+      --space-mid: #0e0d2a;
+      --star-white: #e8f0ff;
+    }
+
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+
+    body {
+      font-family: 'Exo 2', sans-serif;
+      background: var(--deep-space);
+      color: var(--star-white);
+      overflow-x: hidden;
+    }
+
+    /* ─── STARS BACKGROUND ─── */
+    .stars-bg {
+      position: fixed;
+      inset: 0;
+      z-index: 0;
+      overflow: hidden;
+      pointer-events: none;
+    }
+    .stars-bg::before, .stars-bg::after {
+      content: '';
+      position: absolute;
+      inset: 0;
+      background-image:
+        radial-gradient(1px 1px at 10% 15%, white, transparent),
+        radial-gradient(1px 1px at 25% 45%, rgba(200,220,255,0.8), transparent),
+        radial-gradient(1.5px 1.5px at 40% 70%, white, transparent),
+        radial-gradient(1px 1px at 55% 25%, rgba(180,200,255,0.6), transparent),
+        radial-gradient(2px 2px at 70% 55%, white, transparent),
+        radial-gradient(1px 1px at 85% 80%, rgba(200,220,255,0.7), transparent),
+        radial-gradient(1.5px 1.5px at 15% 85%, white, transparent),
+        radial-gradient(1px 1px at 90% 10%, rgba(220,230,255,0.9), transparent),
+        radial-gradient(1px 1px at 60% 90%, white, transparent),
+        radial-gradient(1px 1px at 35% 10%, rgba(190,210,255,0.8), transparent),
+        radial-gradient(2px 2px at 5% 50%, white, transparent),
+        radial-gradient(1px 1px at 75% 35%, rgba(200,220,255,0.6), transparent),
+        radial-gradient(1.5px 1.5px at 48% 48%, white, transparent),
+        radial-gradient(1px 1px at 92% 60%, rgba(210,225,255,0.7), transparent),
+        radial-gradient(1px 1px at 20% 30%, white, transparent);
+      background-size: 400px 300px;
+      animation: twinkle 6s ease-in-out infinite alternate;
+    }
+    .stars-bg::after {
+      background-size: 600px 450px;
+      animation-delay: 3s;
+      animation-duration: 8s;
+    }
+    @keyframes twinkle {
+      0% { opacity: 0.6; }
+      100% { opacity: 1; }
+    }
+
+    .navbar {
+      background: rgba(8, 6, 24, 0.85) !important;
+      backdrop-filter: blur(12px);
+      border-bottom: 1px solid rgba(0, 212, 255, 0.2);
+      position: relative;
+      z-index: 100;
+    }
+    .navbar-brand {
+      font-family: 'Orbitron', sans-serif;
+      font-weight: 900;
+      font-size: 1.4rem;
+      background: linear-gradient(90deg, var(--neon-blue), var(--neon-purple));
+      -webkit-text-fill-color: transparent;
+      letter-spacing: 2px;
+    }
+    .nav-link {
+      color: rgba(232, 240, 255, 0.75) !important;
+      font-weight: 600;
+      letter-spacing: 1px;
+      font-size: 0.85rem;
+      text-transform: uppercase;
+      transition: color 0.3s;
+    }
+    .nav-link:hover { color: var(--neon-blue) !important; }
+
+    .hero {
+      position: relative;
+      z-index: 1;
+      min-height: 100vh;
+      display: flex;
+      align-items: center;
+      padding: 100px 0 60px;
+    }
+    .hero-title {
+      font-family: 'Orbitron', sans-serif;
+      font-weight: 900;
+      font-size: clamp(2.5rem, 6vw, 5rem);
+      line-height: 1.1;
+      text-shadow: 0 0 40px rgba(0, 212, 255, 0.4);
+    }
+    .hero-title .accent { color: var(--neon-blue); }
+    .hero-title .accent2 { color: var(--neon-purple); }
+    .hero-sub {
+      font-size: 1.15rem;
+      color: rgba(232, 240, 255, 0.65);
+      line-height: 1.7;
+      max-width: 520px;
+    }
+    .btn-play {
+      font-family: 'Orbitron', sans-serif;
+      font-weight: 700;
+      letter-spacing: 2px;
+      font-size: 0.95rem;
+      background: linear-gradient(135deg, var(--neon-blue), var(--neon-purple));
+      border: none;
+      color: #fff;
+      padding: 14px 36px;
+      border-radius: 4px;
+      text-decoration: none;
+      display: inline-block;
+      transition: transform 0.2s, box-shadow 0.2s;
+      box-shadow: 0 0 24px rgba(0, 212, 255, 0.35);
+    }
+    .btn-play:hover {
+      transform: translateY(-3px);
+      box-shadow: 0 0 40px rgba(0, 212, 255, 0.6);
+      color: #fff;
+    }
+    .btn-outline-space {
+      font-family: 'Orbitron', sans-serif;
+      font-weight: 700;
+      letter-spacing: 2px;
+      font-size: 0.85rem;
+      background: transparent;
+      border: 1px solid var(--neon-blue);
+      color: var(--neon-blue);
+      padding: 13px 28px;
+      border-radius: 4px;
+      text-decoration: none;
+      display: inline-block;
+      transition: all 0.2s;
+    }
+    .btn-outline-space:hover {
+      background: var(--neon-blue);
+      color: var(--deep-space);
+    }
+
+    .hero-ship {
+      display: flex;
+      justify-content: center;
+      align-items: center;
+      animation: float 4s ease-in-out infinite;
+    }
+    @keyframes float {
+      0%, 100% { transform: translateY(0px); }
+      50% { transform: translateY(-20px); }
+    }
+
+    .stats-strip {
+      position: relative;
+      z-index: 1;
+      background: rgba(14, 13, 42, 0.8);
+      border-top: 1px solid rgba(0, 212, 255, 0.15);
+      border-bottom: 1px solid rgba(0, 212, 255, 0.15);
+      padding: 32px 0;
+    }
+    .stat-item { text-align: center; }
+    .stat-number {
+      font-family: 'Orbitron', sans-serif;
+      font-weight: 900;
+      font-size: 2.2rem;
+      color: var(--neon-blue);
+      line-height: 1;
+    }
+    .stat-label {
+      font-size: 0.8rem;
+      text-transform: uppercase;
+      letter-spacing: 2px;
+      color: rgba(232, 240, 255, 0.5);
+      margin-top: 6px;
+    }
+
+    .section {
+      position: relative;
+      z-index: 1;
+      padding: 90px 0;
+    }
+    .section-tag {
+      font-family: 'Orbitron', sans-serif;
+      font-size: 0.7rem;
+      letter-spacing: 4px;
+      text-transform: uppercase;
+      color: var(--neon-purple);
+      margin-bottom: 12px;
+    }
+    .section-title {
+      font-family: 'Orbitron', sans-serif;
+      font-weight: 700;
+      font-size: clamp(1.6rem, 3.5vw, 2.5rem);
+      line-height: 1.2;
+    }
+    .feature-card {
+      background: rgba(14, 13, 42, 0.7);
+      border: 1px solid rgba(0, 212, 255, 0.12);
+      border-radius: 8px;
+      padding: 32px 28px;
+      height: 100%;
+      transition: border-color 0.3s, transform 0.3s;
+    }
+    .feature-card:hover {
+      border-color: var(--neon-blue);
+      transform: translateY(-6px);
+    }
+    .feature-icon {
+      width: 52px;
+      height: 52px;
+      border-radius: 10px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 1.5rem;
+      margin-bottom: 18px;
+    }
+    .fi-blue { background: rgba(0, 212, 255, 0.12); }
+    .fi-purple { background: rgba(180, 79, 255, 0.12); }
+    .fi-green { background: rgba(0, 255, 136, 0.12); }
+    .feature-card h5 {
+      font-family: 'Orbitron', sans-serif;
+      font-size: 0.95rem;
+      font-weight: 700;
+      margin-bottom: 12px;
+    }
+    .feature-card p {
+      font-size: 0.9rem;
+      color: rgba(232, 240, 255, 0.6);
+      line-height: 1.7;
+    }
+
+    #game-section {
+      position: relative;
+      z-index: 1;
+      padding: 80px 0 60px;
+      background: rgba(8, 6, 24, 0.5);
+    }
+    #game-wrapper {
+      position: relative;
+      margin: 0 auto;
+      max-width: 640px;
+      border: 2px solid rgba(0, 212, 255, 0.3);
+      border-radius: 8px;
+      overflow: hidden;
+      box-shadow: 0 0 60px rgba(0, 212, 255, 0.12), 0 0 120px rgba(180, 79, 255, 0.08);
+    }
+    #gameCanvas {
+      display: block;
+      width: 100%;
+      background: #03020f;
+    }
+    #ui-overlay {
+      position: absolute;
+      top: 16px;
+      left: 0;
+      right: 0;
+      display: flex;
+      justify-content: space-between;
+      align-items: flex-start;
+      padding: 0 20px;
+      pointer-events: none;
+    }
+    .ui-stat {
+      font-family: 'Orbitron', sans-serif;
+      font-size: 0.75rem;
+      font-weight: 700;
+      letter-spacing: 2px;
+      color: rgba(0, 212, 255, 0.9);
+      text-shadow: 0 0 10px rgba(0, 212, 255, 0.5);
+    }
+    .ui-stat span { font-size: 1rem; }
+    .controls-info {
+      text-align: center;
+      margin-top: 18px;
+      font-size: 0.8rem;
+      color: rgba(232, 240, 255, 0.4);
+      letter-spacing: 1px;
+    }
+    .key-badge {
+      display: inline-block;
+      background: rgba(0, 212, 255, 0.12);
+      border: 1px solid rgba(0, 212, 255, 0.3);
+      border-radius: 4px;
+      padding: 2px 8px;
+      font-family: 'Orbitron', sans-serif;
+      font-size: 0.7rem;
+      color: var(--neon-blue);
+      margin: 0 3px;
+    }
+
+    /* ─── HOW TO PLAY ─── */
+    .how-card {
+      background: rgba(14, 13, 42, 0.6);
+      border: 1px solid rgba(180, 79, 255, 0.15);
+      border-radius: 8px;
+      padding: 24px;
+      text-align: center;
+    }
+    .step-num {
+      font-family: 'Orbitron', sans-serif;
+      font-weight: 900;
+      font-size: 2.5rem;
+      color: var(--neon-purple);
+      opacity: 0.6;
+      line-height: 1;
+      margin-bottom: 12px;
+    }
+
+    footer {
+      position: relative;
+      z-index: 1;
+      background: rgba(3, 2, 15, 0.9);
+      border-top: 1px solid rgba(0, 212, 255, 0.1);
+      padding: 40px 0 24px;
+    }
+    footer .brand {
+      font-family: 'Orbitron', sans-serif;
+      font-weight: 900;
+      font-size: 1.1rem;
+      background: linear-gradient(90deg, var(--neon-blue), var(--neon-purple));
+      -webkit-text-fill-color: transparent;
+    }
+    footer p { font-size: 0.85rem; color: rgba(232, 240, 255, 0.4); }
+
+    @media (max-width: 576px) {
+      .hero { padding: 80px 0 40px; }
+      .hero-ship { margin-top: 40px; }
+    }
+  </style>
+</head>
+<body>
+
+<div class="stars-bg"></div>
+
+<nav class="navbar navbar-expand-lg navbar-dark sticky-top">
+  <div class="container">
+    <a class="navbar-brand" href="#">⚡ GALACTIC</a>
+    <button class="navbar-toggler border-0" type="button" data-bs-toggle="collapse" data-bs-target="#navMenu">
+      <span class="navbar-toggler-icon"></span>
+    </button>
+    <div class="collapse navbar-collapse" id="navMenu">
+      <ul class="navbar-nav ms-auto gap-2">
+        <li class="nav-item"><a class="nav-link" href="#features">Fitur</a></li>
+        <li class="nav-item"><a class="nav-link" href="#game-section">Main Game</a></li>
+        <li class="nav-item"><a class="nav-link" href="#howto">Cara Main</a></li>
+      </ul>
+    </div>
+  </div>
+</nav>
+
+<section class="hero">
+  <div class="container">
+    <div class="row align-items-center gy-5">
+      <div class="col-lg-6">
+        <div class="section-tag">🚀 SPACE SHOOTER GAME</div>
+        <h1 class="hero-title mb-4">
+          HANCURKAN<br>
+          <span class="accent">ALIEN</span><br>
+          <span class="accent2">INVADER</span>
+        </h1>
+        <p class="hero-sub mb-5">
+          Pertahankan galaksi dari serangan alien yang tak henti-henti!
+          Game arcade seru langsung di browser kamu — tanpa download, tanpa install.
+        </p>
+        <div class="d-flex flex-wrap gap-3">
+          <a href="#game-section" class="btn-play">🎮 MAIN SEKARANG</a>
+          <a href="#howto" class="btn-outline-space">CARA MAIN</a>
+        </div>
+      </div>
+      <div class="col-lg-6">
+        <div class="hero-ship">
+          <svg viewBox="0 0 320 320" width="320" height="320" fill="none" xmlns="http://www.w3.org/2000/svg">
+            <circle cx="240" cy="60" r="30" fill="#1a0a3a" stroke="#b44fff" stroke-width="1.5" opacity="0.7"/>
+            <ellipse cx="240" cy="60" rx="45" ry="8" fill="none" stroke="#b44fff" stroke-width="1" opacity="0.5"/>
+            <circle cx="30" cy="40" r="1.5" fill="white" opacity="0.7"/>
+            <circle cx="280" cy="130" r="1" fill="white" opacity="0.5"/>
+            <circle cx="60" cy="200" r="1.5" fill="white" opacity="0.6"/>
+            <circle cx="300" cy="250" r="1" fill="white" opacity="0.4"/>
+            <circle cx="10" cy="280" r="1.5" fill="white" opacity="0.7"/>
+            <polygon points="160,50 200,200 160,175 120,200" fill="#0e0d2a" stroke="#00d4ff" stroke-width="2"/>
+            <ellipse cx="160" cy="110" rx="18" ry="28" fill="#00d4ff" opacity="0.15" stroke="#00d4ff" stroke-width="1.5"/>
+            <ellipse cx="160" cy="112" rx="9" ry="15" fill="#00d4ff" opacity="0.3"/>
+            <polygon points="120,200 80,240 105,185" fill="#0e0d2a" stroke="#00d4ff" stroke-width="1.5"/>
+            <polygon points="200,200 240,240 215,185" fill="#0e0d2a" stroke="#00d4ff" stroke-width="1.5"/>
+            <ellipse cx="145" cy="200" rx="8" ry="5" fill="#b44fff" opacity="0.8"/>
+            <ellipse cx="175" cy="200" rx="8" ry="5" fill="#b44fff" opacity="0.8"/>
+            <ellipse cx="160" cy="200" rx="14" ry="6" fill="#ff4466" opacity="0.6"/>
+            <!-- exhaust -->
+            <polygon points="148,205 152,260 160,240 168,260 172,205" fill="none" stroke="#ff4466" stroke-width="1.5" opacity="0.7"/>
+            <polygon points="135,208 138,250 145,235" fill="none" stroke="#b44fff" stroke-width="1" opacity="0.5"/>
+            <polygon points="185,208 182,250 175,235" fill="none" stroke="#b44fff" stroke-width="1" opacity="0.5"/>
+            <!-- laser beam -->
+            <line x1="160" y1="50" x2="160" y2="5" stroke="#00ff88" stroke-width="3" opacity="0.9"/>
+            <line x1="160" y1="50" x2="160" y2="5" stroke="#00ff88" stroke-width="8" opacity="0.2"/>
+            <!-- accent lines -->
+            <line x1="135" y1="130" x2="120" y2="150" stroke="#00d4ff" stroke-width="1" opacity="0.4"/>
+            <line x1="185" y1="130" x2="200" y2="150" stroke="#00d4ff" stroke-width="1" opacity="0.4"/>
+          </svg>
+        </div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- ═══════════ STATS STRIP ═══════════ -->
+<div class="stats-strip">
+  <div class="container">
+    <div class="row g-4 text-center">
+      <div class="col-6 col-md-3 stat-item">
+        <div class="stat-number">∞</div>
+        <div class="stat-label">Level Tanpa Batas</div>
+      </div>
+      <div class="col-6 col-md-3 stat-item">
+        <div class="stat-number">3</div>
+        <div class="stat-label">Jenis Alien</div>
+      </div>
+      <div class="col-6 col-md-3 stat-item">
+        <div class="stat-number">0</div>
+        <div class="stat-label">Download Dibutuhkan</div>
+      </div>
+      <div class="col-6 col-md-3 stat-item">
+        <div class="stat-number">100%</div>
+        <div class="stat-label">Gratis & Fun</div>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- ═══════════ FEATURES ═══════════ -->
+<section class="section" id="features">
+  <div class="container">
+    <div class="text-center mb-5">
+      <div class="section-tag">⚡ FITUR UNGGULAN</div>
+      <h2 class="section-title">Kenapa <span style="color:var(--neon-blue)">Galactic Shooter?</span></h2>
+    </div>
+    <div class="row g-4">
+      <div class="col-md-4">
+        <div class="feature-card">
+          <div class="feature-icon fi-blue">🚀</div>
+          <h5>GAMEPLAY SERU</h5>
+          <p>Musuh makin cepat dan makin banyak setiap wave. Bertahan selama mungkin dan raih skor tertinggi!</p>
+        </div>
+      </div>
+      <div class="col-md-4">
+        <div class="feature-card">
+          <div class="feature-icon fi-purple">💥</div>
+          <h5>EFEK LEDAKAN</h5>
+          <p>Efek partikel ledakan spektakuler setiap kali musuh terkena tembakan. Visual yang memanjakan mata.</p>
+        </div>
+      </div>
+      <div class="col-md-4">
+        <div class="feature-card">
+          <div class="feature-icon fi-green">🛡️</div>
+          <h5>SISTEM NYAWA</h5>
+          <p>Kamu punya 3 nyawa. Hindari musuh dan peluru mereka! Gunakan kemampuan dodge-mu dengan cerdas.</p>
+        </div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- ═══════════ GAME SECTION ═══════════ -->
+<section id="game-section">
+  <div class="container">
+    <div class="text-center mb-4">
+      <div class="section-tag">🎮 MAIN LANGSUNG</div>
+      <h2 class="section-title mb-2">Zona <span style="color:var(--neon-green)">Pertempuran</span></h2>
+      <p style="color:rgba(232,240,255,0.5); font-size:0.9rem;">Game aktif — tembak semua alien sebelum menyentuh batasmu!</p>
+    </div>
+
+    <div id="game-wrapper">
+      <canvas id="gameCanvas" width="640" height="480"></canvas>
+      <div id="ui-overlay">
+        <div class="ui-stat">SKOR<br><span id="scoreDisplay">0</span></div>
+        <div class="ui-stat" style="text-align:center">WAVE<br><span id="waveDisplay">1</span></div>
+        <div class="ui-stat" style="text-align:right">NYAWA<br><span id="livesDisplay">❤️❤️❤️</span></div>
+      </div>
+    </div>
+
+    <div class="controls-info mt-3">
+      <span class="key-badge">← →</span> Gerak &nbsp;|&nbsp;
+      <span class="key-badge">SPACE</span> Tembak &nbsp;|&nbsp;
+      <span class="key-badge">P</span> Pause &nbsp;|&nbsp;
+      📱 Sentuh layar untuk kontrol mobile
+    </div>
+  </div>
+</section>
+
+<!-- ═══════════ HOW TO PLAY ═══════════ -->
+<section class="section" id="howto">
+  <div class="container">
+    <div class="text-center mb-5">
+      <div class="section-tag">📖 PANDUAN</div>
+      <h2 class="section-title">Cara <span style="color:var(--neon-purple)">Bermain</span></h2>
+    </div>
+    <div class="row g-4">
+      <div class="col-sm-6 col-lg-3">
+        <div class="how-card">
+          <div class="step-num">01</div>
+          <h6 style="font-family:'Orbitron',sans-serif;font-size:0.85rem;margin-bottom:10px;">GERAKKAN KAPAL</h6>
+          <p style="font-size:0.85rem;color:rgba(232,240,255,0.6);">Gunakan tombol ← → untuk menggerakkan kapalmu ke kiri dan kanan.</p>
+        </div>
+      </div>
+      <div class="col-sm-6 col-lg-3">
+        <div class="how-card">
+          <div class="step-num">02</div>
+          <h6 style="font-family:'Orbitron',sans-serif;font-size:0.85rem;margin-bottom:10px;">TEMBAK MUSUH</h6>
+          <p style="font-size:0.85rem;color:rgba(232,240,255,0.6);">Tekan SPACE untuk menembak laser ke arah alien yang menyerang.</p>
+        </div>
+      </div>
+      <div class="col-sm-6 col-lg-3">
+        <div class="how-card">
+          <div class="step-num">03</div>
+          <h6 style="font-family:'Orbitron',sans-serif;font-size:0.85rem;margin-bottom:10px;">HINDARI SERANGAN</h6>
+          <p style="font-size:0.85rem;color:rgba(232,240,255,0.6);">Jangan sampai kena tembakan alien atau mereka menyentuh kapalmu.</p>
+        </div>
+      </div>
+      <div class="col-sm-6 col-lg-3">
+        <div class="how-card">
+          <div class="step-num">04</div>
+          <h6 style="font-family:'Orbitron',sans-serif;font-size:0.85rem;margin-bottom:10px;">RAIH SKOR TINGGI</h6>
+          <p style="font-size:0.85rem;color:rgba(232,240,255,0.6);">Setiap wave makin susah. Bertahan dan kumpulkan skor sebanyaknya!</p>
+        </div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- ═══════════ FOOTER ═══════════ -->
+<footer>
+  <div class="container">
+    <div class="row align-items-center">
+      <div class="col-md-6 mb-3 mb-md-0">
+        <div class="brand">⚡ GALACTIC SHOOTER</div>
+        <p class="mt-2">Game arcade luar angkasa yang seru. Gratis selamanya.</p>
+      </div>
+      <div class="col-md-6 text-md-end">
+        <p>Dibuat dengan 💙 menggunakan JavaScript Canvas + Bootstrap 5</p>
+        <p>© 2025 Galactic Shooter. All systems go.</p>
+      </div>
+    </div>
+  </div>
+</footer>
+
+<script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/js/bootstrap.bundle.min.js"></script>
+
+<!-- ═══════════ GAME ENGINE ═══════════ -->
+<script>
+(function() {
+  const canvas = document.getElementById('gameCanvas');
+  const ctx = canvas.getContext('2d');
+  const W = canvas.width, H = canvas.height;
+
+  // ─── State ───
+  let state = 'start'; // start | playing | paused | gameover
+  let score = 0, lives = 3, wave = 1;
+  let frame = 0;
+  let shootCooldown = 0;
+
+  // ─── Player ───
+  const player = { x: W/2, y: H - 60, w: 36, h: 44, speed: 5, invincible: 0 };
+  const keys = {};
+
+  // ─── Collections ───
+  let bullets = [], enemyBullets = [], enemies = [], particles = [], stars = [];
+
+  // ─── Init stars ───
+  for (let i = 0; i < 120; i++) {
+    stars.push({ x: Math.random()*W, y: Math.random()*H, r: Math.random()*1.5+0.3, speed: Math.random()*0.5+0.2, bright: Math.random() });
+  }
+
+  // ─── Spawn wave ───
+  function spawnWave() {
+    enemies = [];
+    const rows = Math.min(2 + Math.floor(wave/2), 5);
+    const cols = Math.min(6 + Math.floor(wave/3), 10);
+    const types = ['A','B','C'];
+    for (let r = 0; r < rows; r++) {
+      for (let c = 0; c < cols; c++) {
+        enemies.push({
+          x: 60 + c * (W - 80) / (cols - 1 || 1),
+          y: 50 + r * 50,
+          w: 28, h: 22,
+          type: types[r % 3],
+          hp: r < 1 ? 1 : (r < 3 ? 2 : 3),
+          maxHp: r < 1 ? 1 : (r < 3 ? 2 : 3),
+          dx: (1 + wave * 0.15) * (Math.random() > 0.5 ? 1 : -1),
+          dy: 0,
+          shootTimer: Math.random() * 120 + 60,
+          wobble: Math.random() * Math.PI * 2
+        });
+      }
+    }
+  }
+
+  // ─── Colors ───
+  const ENEMY_COLORS = { A: '#ff4466', B: '#b44fff', C: '#ff9900' };
+  const ENEMY_ICONS  = { A: '👾', B: '🛸', C: '🤖' };
+
+  // ─── Particles ───
+  function explode(x, y, color, count) {
+    for (let i = 0; i < count; i++) {
+      const ang = Math.random() * Math.PI * 2;
+      const spd = Math.random() * 4 + 1;
+      particles.push({
+        x, y,
+        vx: Math.cos(ang) * spd,
+        vy: Math.sin(ang) * spd,
+        life: 1,
+        decay: Math.random() * 0.03 + 0.02,
+        r: Math.random() * 4 + 2,
+        color
+      });
+    }
+  }
+
+  // ─── Input ───
+  document.addEventListener('keydown', e => {
+    keys[e.code] = true;
+    if (e.code === 'Space') e.preventDefault();
+    if (e.code === 'KeyP') {
+      if (state === 'playing') state = 'paused';
+      else if (state === 'paused') state = 'playing';
+    }
+    if ((e.code === 'Space' || e.code === 'Enter') && state === 'start') startGame();
+    if ((e.code === 'Space' || e.code === 'Enter') && state === 'gameover') startGame();
+  });
+  document.addEventListener('keyup', e => { keys[e.code] = false; });
+
+  // ─── Touch Controls ───
+  let touchStartX = null;
+  let touchShooting = false;
+
+  canvas.addEventListener('touchstart', e => {
+    e.preventDefault();
+    if (state === 'start' || state === 'gameover') { startGame(); return; }
+    if (state !== 'playing') return;
+    const t = e.touches[0];
+    touchStartX = t.clientX;
+    touchShooting = true;
+  }, { passive: false });
+
+  canvas.addEventListener('touchmove', e => {
+    e.preventDefault();
+    if (state !== 'playing' || touchStartX === null) return;
+    const t = e.touches[0];
+    const dx = t.clientX - touchStartX;
+    player.x = Math.max(player.w/2, Math.min(W - player.w/2, player.x + dx * 0.6));
+    touchStartX = t.clientX;
+  }, { passive: false });
+
+  canvas.addEventListener('touchend', e => {
+    e.preventDefault();
+    touchShooting = false;
+    touchStartX = null;
+  }, { passive: false });
+
+  function startGame() {
+    score = 0; lives = 3; wave = 1; frame = 0;
+    player.x = W/2; player.invincible = 0;
+    bullets = []; enemyBullets = []; particles = [];
+    spawnWave();
+    state = 'playing';
+    updateUI();
+  }
+
+  function updateUI() {
+    document.getElementById('scoreDisplay').textContent = score;
+    document.getElementById('waveDisplay').textContent = wave;
+    document.getElementById('livesDisplay').textContent = '❤️'.repeat(Math.max(0,lives));
+  }
+
+  // ─── Draw ship ───
+  function drawPlayer() {
+    if (player.invincible > 0 && Math.floor(player.invincible / 5) % 2 === 0) return;
+    ctx.save();
+    ctx.translate(player.x, player.y);
+
+    // engine glow
+    const eg = ctx.createRadialGradient(0, 22, 0, 0, 22, 18);
+    eg.addColorStop(0, 'rgba(255,68,102,0.8)');
+    eg.addColorStop(1, 'rgba(180,79,255,0)');
+    ctx.fillStyle = eg;
+    ctx.beginPath(); ctx.arc(0, 22, 18, 0, Math.PI*2); ctx.fill();
+
+    // exhaust flame
+    ctx.beginPath();
+    ctx.moveTo(-8, 20); ctx.lineTo(0, 40 + Math.sin(frame*0.3)*8); ctx.lineTo(8, 20);
+    ctx.fillStyle = '#ff4466'; ctx.globalAlpha = 0.7; ctx.fill(); ctx.globalAlpha = 1;
+
+    // body
+    ctx.beginPath();
+    ctx.moveTo(0, -22); ctx.lineTo(16, 14); ctx.lineTo(0, 8); ctx.lineTo(-16, 14);
+    ctx.closePath();
+    ctx.fillStyle = '#0e0d2a';
+    ctx.strokeStyle = '#00d4ff';
+    ctx.lineWidth = 1.5;
+    ctx.fill(); ctx.stroke();
+
+    // cockpit
+    ctx.beginPath();
+    ctx.ellipse(0, -5, 6, 10, 0, 0, Math.PI*2);
+    ctx.fillStyle = 'rgba(0,212,255,0.35)';
+    ctx.strokeStyle = '#00d4ff';
+    ctx.lineWidth = 1;
+    ctx.fill(); ctx.stroke();
+
+    // wings
+    ctx.beginPath(); ctx.moveTo(-16,14); ctx.lineTo(-30,22); ctx.lineTo(-12,5);
+    ctx.fillStyle = '#0a0920'; ctx.strokeStyle = '#00d4ff'; ctx.lineWidth = 1;
+    ctx.fill(); ctx.stroke();
+    ctx.beginPath(); ctx.moveTo(16,14); ctx.lineTo(30,22); ctx.lineTo(12,5);
+    ctx.fill(); ctx.stroke();
+
+    ctx.restore();
+  }
+
+  function drawEnemy(e) {
+    ctx.save();
+    ctx.translate(e.x, e.y);
+
+    const color = ENEMY_COLORS[e.type];
+    const hpRatio = e.hp / e.maxHp;
+
+    const grd = ctx.createRadialGradient(0, 0, 0, 0, 0, 16);
+    grd.addColorStop(0, color + '55');
+    grd.addColorStop(1, 'transparent');
+    ctx.fillStyle = grd;
+    ctx.beginPath(); ctx.arc(0, 0, 16, 0, Math.PI*2); ctx.fill();
+
+    if (e.type === 'A') {
+      ctx.beginPath();
+      ctx.moveTo(0, -11); ctx.lineTo(14, 5); ctx.lineTo(8, 11); ctx.lineTo(-8, 11); ctx.lineTo(-14, 5);
+      ctx.closePath();
+      ctx.fillStyle = '#1a0520'; ctx.strokeStyle = color; ctx.lineWidth = 1.5;
+      ctx.fill(); ctx.stroke();
+      ctx.beginPath(); ctx.arc(0, 0, 5, 0, Math.PI*2);
+      ctx.fillStyle = color + '80'; ctx.fill();
+    } else if (e.type === 'B') {
+      ctx.beginPath();
+      ctx.ellipse(0, 0, 14, 9, 0, 0, Math.PI*2);
+      ctx.fillStyle = '#120a25'; ctx.strokeStyle = color; ctx.lineWidth = 1.5;
+      ctx.fill(); ctx.stroke();
+      ctx.beginPath(); ctx.arc(0, -4, 6, Math.PI, 0);
+      ctx.strokeStyle = color; ctx.lineWidth = 1; ctx.stroke();
+
+      for (let i = -2; i <= 2; i++) {
+        ctx.beginPath(); ctx.moveTo(i*5, 9); ctx.lineTo(i*7, 16);
+        ctx.strokeStyle = color; ctx.lineWidth = 1; ctx.stroke();
+      }
+    } else {
+      ctx.beginPath();
+      ctx.rect(-13, -10, 26, 20);
+      ctx.fillStyle = '#0a1220'; ctx.strokeStyle = color; ctx.lineWidth = 1.5;
+      ctx.fill(); ctx.stroke();
+
+      ctx.beginPath(); ctx.arc(-5, -2, 3, 0, Math.PI*2);
+      ctx.fillStyle = color; ctx.fill();
+      ctx.beginPath(); ctx.arc(5, -2, 3, 0, Math.PI*2);
+      ctx.fill();
+    }
+
+    if (e.maxHp > 1) {
+      ctx.fillStyle = '#222'; ctx.fillRect(-13, 13, 26, 3);
+      ctx.fillStyle = hpRatio > 0.5 ? '#00ff88' : hpRatio > 0.25 ? '#ff9900' : '#ff4466';
+      ctx.fillRect(-13, 13, 26 * hpRatio, 3);
+    }
+
+    ctx.restore();
+  }
+
+  function update() {
+    frame++;
+
+    if (state !== 'playing') return;
+
+
+    if (keys['ArrowLeft'] || keys['KeyA']) player.x = Math.max(player.w/2, player.x - player.speed);
+    if (keys['ArrowRight'] || keys['KeyD']) player.x = Math.min(W - player.w/2, player.x + player.speed);
+
+    if ((keys['Space'] || touchShooting) && shootCooldown <= 0) {
+      bullets.push({ x: player.x, y: player.y - 24, speed: 9 });
+      shootCooldown = 16;
+    }
+    if (shootCooldown > 0) shootCooldown--;
+    
+    bullets = bullets.filter(b => b.y > -10);
+    bullets.forEach(b => b.y -= b.speed);
+
+    enemyBullets = enemyBullets.filter(b => b.y < H + 10);
+    enemyBullets.forEach(b => { b.x += b.vx; b.y += b.vy; });
+
+    let edgeHit = false;
+    enemies.forEach(e => {
+      e.wobble += 0.05;
+      e.x += e.dx;
+      if (e.x < 20 || e.x > W - 20) edgeHit = true;
+
+      e.shootTimer--;
+      if (e.shootTimer <= 0) {
+        e.shootTimer = Math.max(30, 90 - wave * 5) + Math.random() * 60;
+        const ang = Math.atan2(player.y - e.y, player.x - e.x) + (Math.random() - 0.5) * 0.4;
+        const spd = 2.5 + wave * 0.2;
+        enemyBullets.push({ x: e.x, y: e.y + 12, vx: Math.cos(ang)*spd, vy: Math.sin(ang)*spd });
+      }
+    });
+    if (edgeHit) {
+      enemies.forEach(e => { e.dx *= -1; e.y += 18; });
+    }
+
+    bullets.forEach((b, bi) => {
+      enemies.forEach((e, ei) => {
+        if (Math.abs(b.x - e.x) < e.w/2 && Math.abs(b.y - e.y) < e.h/2) {
+          bullets.splice(bi, 1);
+          e.hp--;
+          if (e.hp <= 0) {
+            explode(e.x, e.y, ENEMY_COLORS[e.type], 18);
+            score += e.maxHp * 10 * wave;
+            enemies.splice(ei, 1);
+          } else {
+            explode(e.x, e.y, ENEMY_COLORS[e.type], 6);
+          }
+          updateUI();
+        }
+      });
+    });
+
+    enemyBullets.forEach((b, bi) => {
+      if (player.invincible > 0) return;
+      if (Math.abs(b.x - player.x) < 16 && Math.abs(b.y - player.y) < 18) {
+        enemyBullets.splice(bi, 1);
+        hitPlayer();
+      }
+    });
+
+    enemies.forEach((e, ei) => {
+      if (player.invincible > 0) return;
+      if (Math.abs(e.x - player.x) < e.w/2 + 14 && Math.abs(e.y - player.y) < e.h/2 + 18) {
+        explode(e.x, e.y, ENEMY_COLORS[e.type], 20);
+        enemies.splice(ei, 1);
+        hitPlayer();
+      }
+    });
+
+    enemies.forEach((e, ei) => {
+      if (e.y > H - 30) {
+        explode(e.x, H-30, ENEMY_COLORS[e.type], 12);
+        enemies.splice(ei, 1);
+        hitPlayer();
+      }
+    });
+
+    if (enemies.length === 0) {
+      wave++;
+      spawnWave();
+      updateUI();
+    }
+
+    particles = particles.filter(p => p.life > 0);
+    particles.forEach(p => {
+      p.x += p.vx; p.y += p.vy;
+      p.vy += 0.08;
+      p.life -= p.decay;
+      p.r *= 0.97;
+    });
+  }
+
+  function hitPlayer() {
+    lives--;
+    player.invincible = 120;
+    explode(player.x, player.y, '#00d4ff', 25);
+    updateUI();
+    if (lives <= 0) state = 'gameover';
+  }
+
+  function draw() {
+
+    ctx.fillStyle = '#03020f';
+    ctx.fillRect(0, 0, W, H);
+
+    stars.forEach(s => {
+      s.y += s.speed;
+      if (s.y > H) s.y = 0;
+      ctx.fillStyle = `rgba(255,255,255,${0.3 + s.bright * 0.6})`;
+      ctx.beginPath(); ctx.arc(s.x, s.y, s.r, 0, Math.PI*2); ctx.fill();
+    });
+
+    const ng = ctx.createRadialGradient(W*0.3, H*0.4, 0, W*0.3, H*0.4, 220);
+    ng.addColorStop(0, 'rgba(180,79,255,0.04)'); ng.addColorStop(1, 'transparent');
+    ctx.fillStyle = ng; ctx.fillRect(0,0,W,H);
+    const ng2 = ctx.createRadialGradient(W*0.7, H*0.6, 0, W*0.7, H*0.6, 200);
+    ng2.addColorStop(0, 'rgba(0,212,255,0.04)'); ng2.addColorStop(1, 'transparent');
+    ctx.fillStyle = ng2; ctx.fillRect(0,0,W,H);
+
+    if (state === 'start') {
+      drawOverlay();
+      drawStartScreen();
+      return;
+    }
+    if (state === 'gameover') {
+      drawOverlay();
+      drawGameOver();
+      return;
+    }
+
+    enemies.forEach(drawEnemy);
+
+    bullets.forEach(b => {
+      const grd = ctx.createLinearGradient(b.x, b.y+12, b.x, b.y-12);
+      grd.addColorStop(0, 'transparent');
+      grd.addColorStop(1, '#00ff88');
+      ctx.fillStyle = grd;
+      ctx.fillRect(b.x-2, b.y-12, 4, 12);
+      ctx.shadowColor = '#00ff88'; ctx.shadowBlur = 8;
+      ctx.fillStyle = '#00ff88';
+      ctx.fillRect(b.x-1, b.y-3, 2, 3);
+      ctx.shadowBlur = 0;
+    });
+
+    enemyBullets.forEach(b => {
+      ctx.beginPath(); ctx.arc(b.x, b.y, 4, 0, Math.PI*2);
+      ctx.fillStyle = '#ff4466';
+      ctx.shadowColor = '#ff4466'; ctx.shadowBlur = 10;
+      ctx.fill(); ctx.shadowBlur = 0;
+    });
+
+    drawPlayer();
+
+    particles.forEach(p => {
+      ctx.globalAlpha = p.life;
+      ctx.beginPath(); ctx.arc(p.x, p.y, p.r, 0, Math.PI*2);
+      ctx.fillStyle = p.color; ctx.fill();
+    });
+    ctx.globalAlpha = 1;
+
+    if (state === 'paused') {
+      ctx.fillStyle = 'rgba(3,2,15,0.7)';
+      ctx.fillRect(0, 0, W, H);
+      ctx.font = 'bold 36px Orbitron, monospace';
+      ctx.fillStyle = '#00d4ff';
+      ctx.textAlign = 'center';
+      ctx.fillText('PAUSED', W/2, H/2);
+      ctx.font = '16px Exo 2, sans-serif';
+      ctx.fillStyle = 'rgba(232,240,255,0.5)';
+      ctx.fillText('Tekan P untuk lanjut', W/2, H/2 + 36);
+    }
+  }
+
+  function drawOverlay() {
+    ctx.fillStyle = 'rgba(3,2,15,0.82)';
+    ctx.fillRect(0, 0, W, H);
+  }
+
+  function drawStartScreen() {
+    ctx.textAlign = 'center';
+    ctx.font = 'bold 52px Orbitron, monospace';
+    ctx.fillStyle = '#00d4ff';
+    ctx.shadowColor = '#00d4ff'; ctx.shadowBlur = 30;
+    ctx.fillText('GALACTIC', W/2, H/2 - 80);
+    ctx.shadowBlur = 0;
+    ctx.fillStyle = '#b44fff';
+    ctx.shadowColor = '#b44fff'; ctx.shadowBlur = 20;
+    ctx.fillText('SHOOTER', W/2, H/2 - 30);
+    ctx.shadowBlur = 0;
+
+    ctx.font = '16px Exo 2, sans-serif';
+    ctx.fillStyle = 'rgba(232,240,255,0.7)';
+    ctx.fillText('Pertahankan galaksi dari serangan alien!', W/2, H/2 + 20);
+
+    const pulse = 0.6 + 0.4 * Math.abs(Math.sin(frame * 0.05));
+    ctx.globalAlpha = pulse;
+    ctx.font = 'bold 18px Orbitron, monospace';
+    ctx.fillStyle = '#00ff88';
+    ctx.fillText('[ TEKAN SPACE UNTUK MULAI ]', W/2, H/2 + 80);
+    ctx.globalAlpha = 1;
+
+    ctx.font = '13px Exo 2, sans-serif';
+    ctx.fillStyle = 'rgba(232,240,255,0.4)';
+    ctx.fillText('← → Gerak  |  SPACE Tembak  |  P Pause', W/2, H/2 + 120);
+  }
+
+  function drawGameOver() {
+    ctx.textAlign = 'center';
+    ctx.font = 'bold 48px Orbitron, monospace';
+    ctx.fillStyle = '#ff4466';
+    ctx.shadowColor = '#ff4466'; ctx.shadowBlur = 30;
+    ctx.fillText('GAME OVER', W/2, H/2 - 70);
+    ctx.shadowBlur = 0;
+
+    ctx.font = 'bold 22px Orbitron, monospace';
+    ctx.fillStyle = '#00d4ff';
+    ctx.fillText('SKOR AKHIR: ' + score, W/2, H/2 - 20);
+
+    ctx.font = '16px Exo 2, sans-serif';
+    ctx.fillStyle = 'rgba(232,240,255,0.6)';
+    ctx.fillText('Kamu bertahan hingga Wave ' + wave, W/2, H/2 + 20);
+
+    const pulse = 0.6 + 0.4 * Math.abs(Math.sin(frame * 0.05));
+    ctx.globalAlpha = pulse;
+    ctx.font = 'bold 18px Orbitron, monospace';
+    ctx.fillStyle = '#00ff88';
+    ctx.fillText('[ SPACE untuk main lagi ]', W/2, H/2 + 80);
+    ctx.globalAlpha = 1;
+  }
+
+  function loop() {
+    update();
+    draw();
+    requestAnimationFrame(loop);
+  }
+  loop();
+
+})();
+</script>
+</body>
+</html>
